@@ -235,7 +235,12 @@ footer { display: flex; justify-content: center }
     if (!data || (data.space && data.space !== CONFIG.loginDomain.split(".")[0])) { await sb.auth.signOut({ scope: "local" }); return false; }
     return true;
   }
-  function showApp() { $("login").hidden = true; $("app").hidden = false; loadLocal(); render(); }
+  // Tells the App Dashboard that N-træning was opened. Never shows an error: the app works the same without it.
+  async function reportSeen() {
+    if (!sb || !me || document.hidden) return;
+    try { await sb.rpc("app_seen", { p_app: "ntraening" }); } catch { /* no signal: not counted */ }
+  }
+  function showApp() { $("login").hidden = true; $("app").hidden = false; loadLocal(); render(); reportSeen(); }
   function showLogin() { $("app").hidden = true; $("login").hidden = false; }
   async function boot() {
     if (!CONFIG.supabaseUrl) { $("logout").hidden = true; showApp(); setSync("Demo: gemt på denne telefon"); return; }
@@ -438,7 +443,7 @@ footer { display: flex; justify-content: center }
   $("pr-add").onclick = () => { const r = { id: uid(), ex: "", kg: "", reps: "1", date: today() }; S.prs.push(r); renderPr(); $("p-e-" + r.id).focus(); };
 
   function render() { normalize(); renderPart("upper"); renderPart("lower"); renderLog(); if (!editingProg) renderProgs(); renderFood(); if (!prEditing) renderPr(); }
-  document.addEventListener("visibilitychange", () => { if (!document.hidden && me !== null) { render(); pull(); } else if (!document.hidden) render(); });
+  document.addEventListener("visibilitychange", () => { if (!document.hidden && me !== null) { render(); pull(); reportSeen(); } else if (!document.hidden) render(); });
   boot();
 })();
 </script>
