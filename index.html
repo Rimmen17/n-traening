@@ -259,7 +259,7 @@ footer { display: flex; justify-content: center }
     if (error || !(await checkSpace(data.user.id))) { $("login-err").textContent = "Forkert navn eller adgangskode"; return; }
     me = data.user.id; $("l-pass").value = ""; showApp(); setSync("Henter…"); pull();
   };
-  $("logout").onclick = async () => { if (dirty) await flush(); await sb.auth.signOut(); location.reload(); };
+  $("logout").onclick = async () => { if (dirty) await flush(); await sb.auth.signOut({ scope: "local" }); location.reload(); };
   const hasContent = (s) => s.upper || s.lower || (s.log && s.log.length) || s.programs.length || s.food.length || s.prs.length;
 
   // ---------- last trained ----------
